@@ -1,5 +1,6 @@
 version: "3.9"
 services:
+  # postgresコンテナ
   postgres:
     image: postgres:14-alpine
     environment:
@@ -10,8 +11,10 @@ services:
       - "5432:5432"
     volumes:
       - data-volume:/var/lib/postgresql/data
+  # redisコンテナ
   redis:
     image: redis:7-alpine
+  # apiコンテナ
   api:
     build:
       context: .
@@ -20,6 +23,8 @@ services:
       - "8080:8080"
       - "9090:9090"
     environment:
+      # 同じ Compose 内にいる DB にはサービス名の postgres で接続する
+      # postgresql://ユーザー名:パスワード@ホスト名:ポート番号/DB
       - DB_SOURCE=postgresql://root:secret@postgres:5432/simple_bank?sslmode=disable
       - REDIS_ADDRESS=redis:6379
     depends_on:

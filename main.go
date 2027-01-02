@@ -40,16 +40,22 @@ var interruptSignals = []os.Signal{
 }
 
 func main() {
+	// app.envから設定情報（DBの接続先やサーバーのポートなど）を読み取る
 	config, err := util.LoadConfig(".")
 	if err != nil {
 		log.Fatal().Err(err).Msg("cannot load config")
 	}
 
+	// 開発環境ならログを読みやすい表示に切り替える（8:30PM INF start task processor
+	// 本番ならJSONで出る（{"level":"info","time":"2027-01-02T20:30:00+09:00","message":"start task processor"}）
 	if config.Environment == "development" {
 		log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr})
 	}
 
+	// SIGINT(Ctrl+C)やSIGTERMなどのシグナルを終了条件にする
+	// 合図を伝えるのが ctx、合図を受けて実際に片付けるのが goroutine の中のコード
 	ctx, stop := signal.NotifyContext(context.Background(), interruptSignals...)
+	// シグナル監視解除を宣言（後から呼び出す）
 	defer stop()
 
 	connPool, err := pgxpool.New(ctx, config.DBSource)

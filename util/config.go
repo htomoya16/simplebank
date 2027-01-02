@@ -26,12 +26,14 @@ type Config struct {
 
 // LoadConfig reads configuration from file or environment variables.
 func LoadConfig(path string) (config Config, err error) {
+	// ファイル指定
 	viper.AddConfigPath(path)
 	viper.SetConfigName("app")
 	viper.SetConfigType("env")
 
 	viper.AutomaticEnv()
 
+	// ファイルを読む
 	err = viper.ReadInConfig()
 	if err != nil {
 		return

@@ -5,8 +5,8 @@
 ## 📍 現在地
 
 - **Phase 0 / テーマ1「アプリケーションの起動処理（main.go）」**
-- ステップ0〜2を順に振り返り、現在はステップ2「終了シグナルと Context」の質疑まで。内容と理解度の見立ては [2027-01-02 のログ](daily/2027-01-02.md) を参照。
-- 次はステップ2の疑問があれば確認し、その後ステップ3「DB のコネクションプール・マイグレーション・Store」を振り返る。
+- ステップ0〜2を振り返り、ステップ3「DB のコネクションプール・マイグレーション・Store」に入った。内容と理解度の見立ては [2027-01-02 のログ](daily/2027-01-02.md) を参照。
+- 次はステップ3の質疑。`pgxpool.New`、`runDBMigration`、`db.NewStore` の役割をたどる。
 
 ## Phase 0：システム全体の把握・開発環境
 
@@ -16,8 +16,8 @@
 |---|---|---|---|
 | 0 | import とプラグインの登録（ブランク import / init） | `main.go` の `import` | 学習中（振り返り済み） |
 | 1 | 設定の読み込み（Viper）とログ | `main.go` の `main`、`util/config.go` | 学習中（振り返り済み） |
-| 2 | 終了シグナルと Context | `main.go` の `interruptSignals`、`signal.NotifyContext` | 学習中（質疑まで） |
-| 3 | DB のコネクションプール・マイグレーション・Store | `main.go` の `pgxpool.New`、`runDBMigration`、`db/sqlc/store.go` | 学習中（初回の説明済み、振り返り前） |
+| 2 | 終了シグナルと Context | `main.go` の `interruptSignals`、`signal.NotifyContext` | 学習中（振り返りと質疑済み） |
+| 3 | DB のコネクションプール・マイグレーション・Store | `main.go` の `pgxpool.New`、`runDBMigration`、`db/sqlc/store.go` | 学習中（振り返り開始） |
 | 4 | Redis と TaskDistributor | main.go:64-68 | 未学習 |
 | 5 | errgroup による 3 つのコンポーネントの並行起動 | main.go:70-79, 95-259 | 未学習 |
 | 6 | Ctrl+C から各サーバーが停止するまでの流れ | main.go:52, 112, 160, 247 | 未学習 |
