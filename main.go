@@ -53,18 +53,21 @@ func main() {
 	}
 
 	// SIGINT(Ctrl+C)やSIGTERMなどのシグナルを終了条件にする
-	// 合図を伝えるのが ctx、合図を受けて実際に片付けるのが goroutine の中のコード
+	// 合図を伝えるのが ctx、ctxを通して各処理を終了させれる
 	ctx, stop := signal.NotifyContext(context.Background(), interruptSignals...)
 	// シグナル監視解除を宣言（後から呼び出す）
 	defer stop()
 
+	// コネクションプール
 	connPool, err := pgxpool.New(ctx, config.DBSource)
 	if err != nil {
 		log.Fatal().Err(err).Msg("cannot connect to db")
 	}
 
+	// マイグレーション
 	runDBMigration(config.MigrationURL, config.DBSource)
 
+	// 作っておいたプールを受け取って、Store（DB操作をまとめた窓口） を組み立てる
 	store := db.NewStore(connPool)
 
 	redisOpt := asynq.RedisClientOpt{

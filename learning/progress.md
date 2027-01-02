@@ -5,8 +5,8 @@
 ## 📍 現在地
 
 - **Phase 0 / テーマ1「アプリケーションの起動処理（main.go）」**
-- ステップ0〜2を振り返り、ステップ3「DB のコネクションプール・マイグレーション・Store」に入った。内容と理解度の見立ては [2027-01-02 のログ](daily/2027-01-02.md) を参照。
-- 次はステップ3の質疑。`pgxpool.New`、`runDBMigration`、`db.NewStore` の役割をたどる。
+- ステップ3「DB のコネクションプール・マイグレーション・Store」の質疑を経て、ステップ4「Redis と TaskDistributor」に入った。[2027-01-03 のログ](daily/2027-01-03.md)
+- 次はステップ4の質疑。`main.go` の `redisOpt` と `NewRedisTaskDistributor` の役割をたどる。
 
 ## Phase 0：システム全体の把握・開発環境
 
@@ -17,8 +17,8 @@
 | 0 | import とプラグインの登録（ブランク import / init） | `main.go` の `import` | 学習中（振り返り済み） |
 | 1 | 設定の読み込み（Viper）とログ | `main.go` の `main`、`util/config.go` | 学習中（振り返り済み） |
 | 2 | 終了シグナルと Context | `main.go` の `interruptSignals`、`signal.NotifyContext` | 学習中（振り返りと質疑済み） |
-| 3 | DB のコネクションプール・マイグレーション・Store | `main.go` の `pgxpool.New`、`runDBMigration`、`db/sqlc/store.go` | 学習中（振り返り開始） |
-| 4 | Redis と TaskDistributor | main.go:64-68 | 未学習 |
+| 3 | DB のコネクションプール・マイグレーション・Store | `main.go` の `pgxpool.New`、`runDBMigration`、`db/sqlc/store.go` | 学習中（振り返りと質疑済み） |
+| 4 | Redis と TaskDistributor | `main.go` の `redisOpt`、`worker/distributor.go` | 学習中（説明開始） |
 | 5 | errgroup による 3 つのコンポーネントの並行起動 | main.go:70-79, 95-259 | 未学習 |
 | 6 | Ctrl+C から各サーバーが停止するまでの流れ | main.go:52, 112, 160, 247 | 未学習 |
 
