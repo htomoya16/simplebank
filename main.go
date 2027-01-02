@@ -81,12 +81,20 @@ func main() {
 	// TaskDistributor：仕事をキューに入れ、ワーカーがそこから取り出して実行する
 	taskDistributor := worker.NewRedisTaskDistributor(redisOpt)
 
+	// errgroup:並行に動く処理をまとめて待ち、エラーも受け取れるようにする
+	// 処理を管理するグループと、各処理にわたすctxを作る
+	// →Ctrl+C が来たときと、グループ内の処理がエラーを返したときのどちらでも、キャンセルが伝わる
 	waitGroup, ctx := errgroup.WithContext(ctx)
 
+	// ワーカー（キューから仕事を取り出して処理をする）
 	runTaskProcessor(ctx, waitGroup, config, redisOpt, store)
+	// HTTP Gateway
 	runGatewayServer(ctx, waitGroup, config, store, taskDistributor)
+	// gRPCサーバー
 	runGrpcServer(ctx, waitGroup, config, store, taskDistributor)
 
+	// エラーが起きたら全員が終わるまで待つ
+	// グループに登録した処理が全部終わるまでまち、エラーがあれば返す
 	err = waitGroup.Wait()
 	if err != nil {
 		log.Fatal().Err(err).Msg("error from wait group")
@@ -117,14 +125,16 @@ func runTaskProcessor(
 	taskProcessor := worker.NewRedisTaskProcessor(redisOpt, store, mailer)
 
 	log.Info().Msg("start task processor")
+	// Asynqが内部でgoroutineを動かす
 	err := taskProcessor.Start()
 	if err != nil {
 		log.Fatal().Err(err).Msg("failed to start task processor")
 	}
 
+	// ワーカーを止める係
 	waitGroup.Go(func() error {
-		<-ctx.Done()
-		log.Info().Msg("graceful shutdown task processor")
+		<-ctx.Done()                                       // 終了の合図を待つ（チャネルが閉じると次に進む）
+		log.Info().Msg("graceful shutdown task processor") // 合図が来たらワーカーを止める
 
 		taskProcessor.Shutdown()
 		log.Info().Msg("task processor is stopped")
@@ -155,6 +165,7 @@ func runGrpcServer(
 		log.Fatal().Err(err).Msg("cannot create listener")
 	}
 
+	// gRPCサーバーの受付係
 	waitGroup.Go(func() error {
 		log.Info().Msgf("start gRPC server at %s", listener.Addr().String())
 
@@ -170,6 +181,7 @@ func runGrpcServer(
 		return nil
 	})
 
+	// gRPCサーバーを止める係
 	waitGroup.Go(func() error {
 		<-ctx.Done()
 		log.Info().Msg("graceful shutdown gRPC server")
@@ -244,6 +256,7 @@ func runGatewayServer(
 		Addr:    config.HTTPServerAddress,
 	}
 
+	// HTTP Gatewayの受付係
 	waitGroup.Go(func() error {
 		log.Info().Msgf("start HTTP gateway server at %s", httpServer.Addr)
 		err = httpServer.ListenAndServe()
@@ -257,6 +270,7 @@ func runGatewayServer(
 		return nil
 	})
 
+	// HTTP Gatewayを止める係
 	waitGroup.Go(func() error {
 		<-ctx.Done()
 		log.Info().Msg("graceful shutdown HTTP gateway server")

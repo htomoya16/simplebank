@@ -5,8 +5,8 @@
 ## 📍 現在地
 
 - **Phase 0 / テーマ1「アプリケーションの起動処理（main.go）」**
-- ステップ4「Redis と TaskDistributor」の質疑を経て、ステップ5「errgroup による並行起動」に入った。[2027-01-03 のログ](daily/2027-01-03.md)
-- 次はステップ5の質疑。`waitGroup.Go` と `waitGroup.Wait` の役割をたどる。
+- ステップ5「errgroup による並行起動」の質疑を経て、ステップ6「Ctrl+C から停止までの流れ」に入った。[2027-01-03 のログ](daily/2027-01-03.md)
+- 次はステップ6の質疑。終了の合図を受け取ってから、各処理が停止し `main()` が戻るまでをたどる。
 
 ## Phase 0：システム全体の把握・開発環境
 
@@ -19,8 +19,8 @@
 | 2 | 終了シグナルと Context | `main.go` の `interruptSignals`、`signal.NotifyContext` | 学習中（振り返りと質疑済み） |
 | 3 | DB のコネクションプール・マイグレーション・Store | `main.go` の `pgxpool.New`、`runDBMigration`、`db/sqlc/store.go` | 学習中（振り返りと質疑済み） |
 | 4 | Redis と TaskDistributor | `main.go` の `redisOpt`、`worker/distributor.go` | 学習中（説明と質疑済み） |
-| 5 | errgroup による 3 つのコンポーネントの並行起動 | `main.go` の `errgroup.WithContext`、各 `run...` 関数 | 学習中（説明開始） |
-| 6 | Ctrl+C から各サーバーが停止するまでの流れ | main.go:52, 112, 160, 247 | 未学習 |
+| 5 | errgroup による 3 つのコンポーネントの並行起動 | `main.go` の `errgroup.WithContext`、各 `run...` 関数 | 学習中（説明と質疑済み） |
+| 6 | Ctrl+C から各サーバーが停止するまでの流れ | `main.go` の各 `ctx.Done()`、`Wait`、`defer stop()` | 学習中（説明開始） |
 
 ### テーマ2以降（予定）
 
