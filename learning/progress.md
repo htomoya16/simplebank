@@ -5,8 +5,8 @@
 ## 📍 現在地
 
 - **Phase 0 / テーマ1「アプリケーションの起動処理（main.go）」**
-- ステップ3「DB のコネクションプール・マイグレーション・Store」の質疑を経て、ステップ4「Redis と TaskDistributor」に入った。[2027-01-03 のログ](daily/2027-01-03.md)
-- 次はステップ4の質疑。`main.go` の `redisOpt` と `NewRedisTaskDistributor` の役割をたどる。
+- ステップ4「Redis と TaskDistributor」の質疑を経て、ステップ5「errgroup による並行起動」に入った。[2027-01-03 のログ](daily/2027-01-03.md)
+- 次はステップ5の質疑。`waitGroup.Go` と `waitGroup.Wait` の役割をたどる。
 
 ## Phase 0：システム全体の把握・開発環境
 
@@ -18,8 +18,8 @@
 | 1 | 設定の読み込み（Viper）とログ | `main.go` の `main`、`util/config.go` | 学習中（振り返り済み） |
 | 2 | 終了シグナルと Context | `main.go` の `interruptSignals`、`signal.NotifyContext` | 学習中（振り返りと質疑済み） |
 | 3 | DB のコネクションプール・マイグレーション・Store | `main.go` の `pgxpool.New`、`runDBMigration`、`db/sqlc/store.go` | 学習中（振り返りと質疑済み） |
-| 4 | Redis と TaskDistributor | `main.go` の `redisOpt`、`worker/distributor.go` | 学習中（説明開始） |
-| 5 | errgroup による 3 つのコンポーネントの並行起動 | main.go:70-79, 95-259 | 未学習 |
+| 4 | Redis と TaskDistributor | `main.go` の `redisOpt`、`worker/distributor.go` | 学習中（説明と質疑済み） |
+| 5 | errgroup による 3 つのコンポーネントの並行起動 | `main.go` の `errgroup.WithContext`、各 `run...` 関数 | 学習中（説明開始） |
 | 6 | Ctrl+C から各サーバーが停止するまでの流れ | main.go:52, 112, 160, 247 | 未学習 |
 
 ### テーマ2以降（予定）

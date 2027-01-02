@@ -70,10 +70,15 @@ func main() {
 	// 作っておいたプールを受け取って、Store（DB操作をまとめた窓口） を組み立てる
 	store := db.NewStore(connPool)
 
+	// Redisの接続先を入れる。
+	// 構造体リテラル（その場でインスタンスを生成）
+	// キューの管理をAsynqがおこなう
 	redisOpt := asynq.RedisClientOpt{
+		// redis:6379 が入る
 		Addr: config.RedisAddress,
 	}
 
+	// TaskDistributor：仕事をキューに入れ、ワーカーがそこから取り出して実行する
 	taskDistributor := worker.NewRedisTaskDistributor(redisOpt)
 
 	waitGroup, ctx := errgroup.WithContext(ctx)
